@@ -1,20 +1,20 @@
-# Magic Glass — skill de Claude Code
+﻿# Magic Glass â€” skill de Claude Code
 
-Estilo web de **vidrio esmerilado inspirado en MagicOS 10**: glassmorphism, burbujas, orbes flotantes, fondos aurora, glows/retroiluminación y animaciones suaves, con **4 presets de tema** (Aurora, Negro y dorado, Océano, Claro).
+Estilo web de **vidrio esmerilado inspirado en MagicOS 10**: glassmorphism, burbujas, orbes flotantes, fondos aurora, glows/retroiluminaciÃ³n y animaciones suaves, con **4 presets de tema** (Aurora, Negro y dorado, OcÃ©ano, Claro).
 
-Funciona como skill de [Claude Code](https://claude.com/claude-code) y también como un simple archivo CSS que puedes usar en cualquier web.
+Funciona como skill de [Claude Code](https://claude.com/claude-code) y tambiÃ©n como un simple archivo CSS que puedes usar en cualquier web.
 
-## Instalación (Claude Code)
+## InstalaciÃ³n (Claude Code)
 
 **macOS / Linux**
 ```bash
-git clone https://github.com/USUARIO/REPO.git /tmp/magic-glass
+git clone https://github.com/Juanbist09/magic-glass-skill.git /tmp/magic-glass
 mkdir -p ~/.claude/skills && cp -r /tmp/magic-glass/magic-glass ~/.claude/skills/
 ```
 
 **Windows (PowerShell)**
 ```powershell
-git clone https://github.com/USUARIO/REPO.git $env:TEMP\magic-glass
+git clone https://github.com/Juanbist09/magic-glass-skill.git $env:TEMP\magic-glass
 Copy-Item -Recurse $env:TEMP\magic-glass\magic-glass $HOME\.claude\skills\
 ```
 
@@ -35,10 +35,10 @@ Abre `magic-glass/assets/demo/index.html` en el navegador.
 ## Contenido
 ```
 magic-glass/
-├── SKILL.md              instrucciones para Claude
-└── assets/
-    ├── magic-glass.css   tokens, presets, componentes, animaciones
-    └── demo/index.html   demo interactiva
+â”œâ”€â”€ SKILL.md              instrucciones para Claude
+â””â”€â”€ assets/
+    â”œâ”€â”€ magic-glass.css   tokens, presets, componentes, animaciones
+    â””â”€â”€ demo/index.html   demo interactiva
 ```
 
 Inspirado en el lenguaje visual de MagicOS 10; no es un producto oficial ni usa recursos de HONOR. Licencia MIT.
