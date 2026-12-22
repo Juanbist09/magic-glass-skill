@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Magic Glass — demo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Manrope:wght@700;800&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../magic-glass.css">
+<style>
+  .wrap{max-width:1100px;margin:auto;padding:40px 20px 90px;position:relative;z-index:1}
+  .grid{display:grid;gap:18px;grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr))}
+  section{margin-top:64px}
+  .bar{position:sticky;top:12px;z-index:5;display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+  .stage{position:relative;aspect-ratio:16/9;border-radius:var(--mg-r);overflow:hidden;border:1px solid var(--mg-border);
+    background:linear-gradient(135deg,#2a3f7a,#6b3a7a 50%,#c27a4a)}
+  .row{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+</style>
+</head>
+<body class="mg mg-aurora" data-mg-theme="aurora">
+<div class="mg-orbs">
+  <i class="mg-orb" style="--s:160px;--x:8%;--y:30%;--d:11s"></i>
+  <i class="mg-orb" style="--s:90px;--x:85%;--y:12%;--d:8s;--fx:-18px"></i>
+  <i class="mg-orb" style="--s:220px;--x:78%;--y:65%;--d:13s"></i>
+</div>
+<div class="wrap">
+  <nav class="bar mg-anim-capsule">
+    <span class="mg-pill"><i class="mg-dot"></i>Tema</span>
+    <button class="mg-btn" data-t="aurora">Aurora</button>
+    <button class="mg-btn" data-t="noir-gold">Negro y dorado</button>
+    <button class="mg-btn" data-t="ocean">Océano</button>
+    <button class="mg-btn" data-t="light">Claro</button>
+  </nav>
+
+  <header style="text-align:center;margin-top:60px" class="mg-stagger">
+    <div><span class="mg-kicker">Magic Glass · presets</span></div>
+    <h1 class="mg-h1" style="margin-top:18px">Vidrio, burbujas y <span class="mg-text-grad">luz</span>.</h1>
+    <p class="mg-lead" style="margin:auto">Tokens, glows y animaciones listos para copiar. Cambia el tema arriba: todo se recalcula con variables CSS.</p>
+  </header>
+
+  <section>
+    <span class="mg-label">01 · Vidrio</span>
+    <div class="grid mg-stagger" style="margin-top:14px">
+      <div class="mg-card"><span class="mg-badge">1</span><h3>.mg-card</h3><p class="mg-lead">Blur 26 px + saturación, borde de luz de 1 px y brillo interno superior.</p></div>
+      <div class="mg-card mg-glow"><span class="mg-badge">2</span><h3>.mg-glow</h3><p class="mg-lead">Retroiluminación con el color de acento del tema.</p></div>
+      <div class="mg-card mg-ring"><span class="mg-badge">3</span><h3>.mg-ring</h3><p class="mg-lead">Borde de luz que gira alrededor de la tarjeta.</p></div>
+    </div>
+  </section>
+
+  <section>
+    <span class="mg-label">02 · Glow / backlight</span>
+    <div class="row" style="margin-top:18px;justify-content:center;gap:40px">
+      <div class="mg-backlight" style="border-radius:28px"><div class="mg-card" style="width:240px;text-align:center"><h3>Halo azul</h3></div></div>
+      <div class="mg-backlight is-gold" style="border-radius:28px"><div class="mg-card mg-glow-gold" style="width:240px;text-align:center"><h3 class="mg-text-gold">Halo dorado</h3></div></div>
+    </div>
+  </section>
+
+  <section>
+    <span class="mg-label">03 · Burbujas y cápsula (para video / sobre foto)</span>
+    <div class="stage" style="margin-top:14px">
+      <div class="mg-vignette"></div>
+      <div class="mg-glass-dark mg-anim-capsule" style="position:absolute;left:4%;top:7%;padding:10px 20px;border-radius:999px;display:flex;gap:10px;align-items:center"><i class="mg-dot"></i><b>Nombre Apellido</b> <span style="opacity:.6">· Tema</span></div>
+      <div style="position:absolute;left:5%;bottom:10%;display:grid;gap:10px">
+        <span class="mg-bubble mg-anim-pop">Las burbujas aparecen <em>palabra a palabra</em></span>
+        <span class="mg-bubble is-right mg-anim-pop" style="animation-delay:.4s;justify-self:start">con spring suave ✨</span>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <span class="mg-label">04 · Formulario</span>
+    <div class="mg-card" style="margin-top:14px;max-width:560px">
+      <label>Nombre<input class="mg-input" placeholder="Escribe aquí" style="margin:6px 0 14px"></label>
+      <div class="row" style="margin-bottom:16px">
+        <label class="mg-chip"><input type="radio" name="c" checked>🎉 Evento</label>
+        <label class="mg-chip"><input type="radio" name="c">🏢 Empresa</label>
+        <label class="mg-chip"><input type="radio" name="c">🎓 Escuela</label>
+      </div>
+      <div class="row"><button class="mg-btn mg-btn-gold">Botón dorado</button><button class="mg-btn mg-btn-accent">Acento</button><button class="mg-btn">Vidrio</button></div>
+      <div class="mg-shimmer" style="height:14px;border-radius:99px;margin-top:20px"></div>
+    </div>
+  </section>
+</div>
+<script>
+document.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{document.body.dataset.mgTheme=b.dataset.t;
+  document.body.classList.toggle('mg-aurora',true)});
+</script>
+</body>
+</html>
