@@ -1,63 +1,76 @@
 ---
 name: magic-glass
-description: Estilo web de vidrio esmerilado inspirado en MagicOS 10 — glassmorphism, burbujas de texto, orbes flotantes, fondos aurora, retroiluminación (glow/backlight), presets de tema (aurora, negro y dorado, océano, claro) y animaciones suaves listas. Úsala cuando pidan una web, landing, formulario, tarjeta o gráfico "con vidrio", "estilo MagicOS/iOS", "glass", "burbujas", "glow", "negro y dorado" o "como mis otras páginas".
+description: Estilo visual de vidrio esmerilado inspirado en MagicOS 10 para webs Y videos — glassmorphism, tarjetas y burbujas de vidrio, orbes flotantes, fondos aurora, retroiluminación (glow/backlight), degradados que siguen el color elegido y animaciones suaves, con temas editables (aurora, negro y dorado, océano, rosa, claro o los colores de una marca). Úsala cuando pidan una web, landing, formulario, tarjeta, intro, subtítulos o gráfico "con vidrio", "glass", "estilo MagicOS/iOS", "burbujas", "glow", "negro y dorado" o "con mis colores".
 ---
 
 # Magic Glass
 
-Librería CSS + reglas para que cada página salga con el mismo lenguaje visual: **vidrio con profundidad, luz detrás y movimiento suave**.
+Eres el diseñador. Cuando esta skill aplica, construye la página o el video con este lenguaje visual: **vidrio con profundidad, luz detrás y movimiento suave**, en los colores que pida la persona.
 
-## Archivos
-- `assets/magic-glass.css` — tokens, presets, componentes y animaciones (prefijo `mg-`). Cópialo junto a la página y enlázalo.
-- `assets/theme-template.css` — plantilla para crear un tema propio (10 colores).
-- `assets/demo/index.html` — demo de todo + **editor de colores** que genera el CSS del tema.
+## Flujo (síguelo siempre)
+1. **Colores.** Si la persona da colores de marca, crea un tema propio (ver "Temas"). Si no, elige el tema que encaje: `aurora` (por defecto), `noir-gold` (lujo, eventos, negro y dorado), `ocean` (tecnología, salud), `rose` (belleza, moda), `light` (fondos claros).
+2. **Copia el CSS al proyecto.** Copia `assets/magic-glass.css` (y `assets/video/magic-glass-video.css` si es video) junto a la página o impórtalo en el CSS global (Next.js/React/Vite). No lo reescribas: úsalo y extiéndelo.
+3. **Monta la base:** `<body class="mg mg-aurora mg-theme" data-mg-theme="TEMA">` + fuentes Inter, Manrope y JetBrains Mono (Google Fonts).
+4. **Construye con las clases** de la tabla. Para cualquier componente nuevo usa solo variables `--mg-*` (nunca un color fijo).
+5. **Verifica** en navegador a 1440 px y 375 px: vidrio visible, texto legible, sin errores de consola.
 
-## Cómo aplicarlo
-1. Copia `assets/magic-glass.css` al proyecto (en Next.js/React: impórtalo en el CSS global).
-2. `<body class="mg mg-aurora" data-mg-theme="aurora">`. Temas: `aurora` (azul/violeta/naranja), `noir-gold` (negro y dorado), `ocean`, `rose`, `light`.
-3. Fuentes: Inter (texto), Manrope (titulares), JetBrains Mono (etiquetas). Cárgalas de Google Fonts.
-4. Construye con las clases. **Para los colores de una marca**, crea un tema con `theme-template.css`: solo hay 10 colores base y todo lo demás se calcula desde ellos con `color-mix()`:
+`assets/demo/index.html` y `assets/video/demo-video.html` son ejemplos de referencia para ti: léelos si necesitas ver cómo se combinan las clases. No hace falta entregarlos.
 
-| Variable | Qué colorea |
-|---|---|
-| `--mg-bg` / `--mg-ink` / `--mg-mut` | fondo, texto, texto secundario |
-| `--mg-c1` | acento: glow, puntos, borde giratorio, halo, etiquetas |
-| `--mg-c2`, `--mg-c3` | segundo y tercer tono de los degradados y auras |
-| `--mg-warm` → `--mg-warm-2` | degradado del botón/acción principal, chips activos, badges |
-| `--mg-on-warm` | texto encima de ese degradado |
-| `--mg-tint` | tinte del vidrio y brillos |
+## Temas: todo el color sale de 10 variables
+Vidrio, degradados, glows, halos, burbujas, botones y auras se calculan con `color-mix()` desde estas variables. Para los colores de una marca, añade esto **después** de `magic-glass.css` (plantilla en `assets/theme-template.css`):
 
-Reglas: nunca escribas colores fijos en componentes nuevos; usa estas variables o `color-mix(in srgb,var(--mg-c1) 30%,transparent)`. Para un color puntual en un orbe o halo usa `--c` (`style="--c:var(--mg-c3)"`). Si cambias colores en un elemento que no es `body[data-mg-theme]`, añádele la clase `.mg-theme` para que los derivados se recalculen.
+```css
+[data-mg-theme="marca"]{
+  --mg-bg:#0b0f1f;   --mg-ink:#f4f6ff;  --mg-mut:#a9b2d6;   /* fondo, texto, texto 2 */
+  --mg-c1:#22d3a6;   --mg-c2:#3b82f6;   --mg-c3:#f472b6;    /* acento y degradado */
+  --mg-warm:#fde68a; --mg-warm-2:#f59e0b; --mg-on-warm:#2a1c00; /* botón principal */
+  --mg-tint:#ffffff;                                         /* tinte del vidrio */
+}
+```
+- Fondo oscuro → texto claro; fondo claro → copia también los overrides del tema `light` (vidrio más opaco).
+- Color puntual en un orbe o halo: `style="--c:var(--mg-c3)"`.
+- Si cambias colores en un elemento que no es el `body`, ponle `.mg-theme` para que se recalculen los derivados.
 
-## Clases clave
+## Clases (web)
 | Necesidad | Clase |
 |---|---|
-| Panel/tarjeta de vidrio | `.mg-card` (o `.mg-glass` sin padding) |
-| Vidrio oscuro sobre foto/video | `.mg-glass-dark` + `.mg-vignette` / `.mg-fade-left` |
-| Cápsula tipo Magic Capsule | `.mg-pill` + `.mg-dot`, entra con `.mg-anim-capsule` |
-| Burbuja de diálogo/subtítulo | `.mg-bubble` (`.is-right` para la otra cola) |
-| Orbes de vidrio decorativos | `.mg-orbs > .mg-orb` con `--s --x --y --d` |
-| Vidrio tintado con el acento | `.mg-glass-tint` (junto a `.mg-card`) |
-| Burbuja con degradado | `.mg-bubble.is-accent` |
-| Glow de acento / cálido | `.mg-glow`, `.mg-glow-warm` (alias `-gold`) |
-| Halo detrás (backlight) | `.mg-backlight` (`.is-gold`) envolviendo el elemento |
+| Fondo con auras que se mueven / estático | `.mg-aurora` en body · `.mg-spotlight` |
+| Tarjeta de vidrio | `.mg-card` (`.mg-glass` sin padding, `.mg-glass-tint` teñida) |
+| Vidrio oscuro sobre foto | `.mg-glass-dark` + `.mg-vignette` / `.mg-fade-left` |
+| Cápsula (Magic Capsule) | `.mg-pill` + `.mg-dot`, entra con `.mg-anim-capsule` |
+| Etiqueta superior | `.mg-kicker` |
+| Burbuja de diálogo | `.mg-bubble` (`.is-right`, `.is-accent` con degradado) |
+| Orbes de vidrio flotantes | `.mg-orbs > .mg-orb` con `--s --x --y --d --c` |
+| Glow | `.mg-glow` (acento), `.mg-glow-warm` |
+| Halo detrás | `.mg-backlight` (`.is-warm`) envolviendo el elemento |
 | Borde de luz giratorio | `.mg-ring` |
-| Texto degradé | `.mg-text-grad`, `.mg-text-accent`, `.mg-text-warm` |
-| Botones | `.mg-btn`, `.mg-btn-warm` (alias `-gold`), `.mg-btn-accent` |
+| Texto con degradado | `.mg-text-grad`, `.mg-text-accent`, `.mg-text-warm` |
+| Botones | `.mg-btn`, `.mg-btn-warm` (acción principal), `.mg-btn-accent` |
 | Formularios | `.mg-input`, `.mg-chip` (con `<input>` dentro), `.mg-badge` |
-| Entrada en cascada | `.mg-stagger` en el contenedor |
-| Carga | `.mg-shimmer` |
+| Titulares / texto | `.mg-h1`, `.mg-h2`, `.mg-lead`, `.mg-label` |
+| Animaciones | `.mg-stagger` (cascada), `.mg-anim-up`, `.mg-anim-pop`, `.mg-shimmer` |
+
+## Video
+Mismo estilo y mismos temas. Hay dos caminos:
+- **HTML → video** (HyperFrames, Playwright, captura): `assets/video/magic-glass-video.css` sobre un `.mgv-stage` de 1280×720 (`--mgv-scale:1.5` para 1080p).
+- **Remotion:** copia `assets/video/remotion/MagicGlass.tsx` y usa `<Intro>`, `<NombreTag>`, `<Burbuja>`, `<Cierre>` con `theme={THEMES.aurora}` (o añade el tema de la marca al objeto `THEMES`).
+
+| Pieza | Web/HTML | Remotion | Reglas |
+|---|---|---|---|
+| Intro | `.mgv-intro` | `<Intro>` | Fondo navy con auras del tema, título grande |
+| Nombre | `.mgv-nametag` (`--mgv-hold`) | `<NombreTag>` | Píldora de vidrio oscuro con punto de color; entra deslizándose, sale al ~1 s; sin rótulos tipo "PERSONA 1" |
+| Subtítulos | `.mgv-subs > .mgv-bubble > .mgv-w` | `<Burbuja>` | ≤4 palabras / ≤1.8 s por burbuja; cortar en pausas >0.4 s y puntuación; palabra no dicha al 60 % (`.is-said` al decirla); pop 0.8→1 en 0.22 s; nunca tapar la cara |
+| Cápsula | `.mgv-capsule` | — | Nombre → tema, se expande desde el centro |
+| Cierre | `.mgv-close` + `.is-key` | `<Cierre>` | Fondo oscurecido, texto grande frase por frase, pop por palabra, palabras clave en `--mgv-key` |
+| Gráficos | `.mgv-split` / `.mgv-pip` + `.mgv-person` | — | Gráficos ≥50 % del cuadro; persona en tarjeta a la derecha (45 %) o PiP abajo (28 %); transiciones con spring, no cortes |
+
+Video: exporta H.264 `yuv420p`. Sobre fondos claros usa vidrio oscuro (el blanco no se lee).
 
 ## Reglas del estilo (no negociables)
-- Blur 18–26 px + `saturate(1.4–1.5)`, borde 1 px blanco translúcido, brillo interno `inset 0 1px 0`. Siempre con prefijo `-webkit-`.
-- El vidrio necesita algo detrás: usa `mg-aurora`, `mg-spotlight`, orbes o una foto. Sobre fondo plano no se ve.
-- Radios generosos (16–30 px, píldoras 999 px). Nada de esquinas rectas.
-- Movimiento: `--mg-ease` para entradas, `--mg-spring` para pops; entradas largas (0.5–0.7 s), salidas 40–50 % más cortas. Respeta `prefers-reduced-motion` (ya incluido).
-- Máximo 2 tipos de glow por pantalla; el dorado se reserva para la acción principal.
-- Texto sobre vidrio claro: contraste ≥ 4.5:1 (usa `light` con `--mg-ink` oscuro).
-
-## Para video (Remotion / HTML a video)
-Las mismas clases sirven en composiciones HTML: `.mg-glass-dark` para tarjetas de nombre, `.mg-bubble` + `.mg-anim-pop` con `animation-delay` por palabra, `.mg-vignette` sobre el cuadro. En Remotion, copia los valores de los tokens a estilos inline e interpola con `spring()` en lugar de keyframes.
-
-## Verificación antes de entregar
-Abre la página en navegador (desktop 1440 px y móvil 375 px), cambia de tema si aplica y revisa: vidrio visible, texto legible, sin saltos al cargar, consola sin errores.
+- Vidrio = blur 18–26 px + `saturate(1.4–1.5)` + borde 1 px translúcido + brillo interno `inset 0 1px 0`. Siempre con `-webkit-backdrop-filter`.
+- El vidrio necesita algo detrás (auras, orbes, foto, video). Sobre fondo plano no se ve.
+- Radios generosos (16–30 px; píldoras 999 px). Nada de esquinas rectas.
+- Movimiento: entradas 0.5–0.7 s con `--mg-ease`, pops con `--mg-spring`, salidas 40–50 % más cortas. Respeta `prefers-reduced-motion` (ya incluido).
+- Máximo 2 tipos de glow por pantalla; el degradado `warm` solo para la acción principal.
+- Contraste de texto ≥ 4.5:1.
+- Nunca colores fijos en componentes: variables `--mg-*` o `color-mix(in srgb,var(--mg-c1) 30%,transparent)`.

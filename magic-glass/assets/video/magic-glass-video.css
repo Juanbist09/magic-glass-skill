@@ -1,0 +1,79 @@
+/* =====================================================================
+   magic-glass-video.css — estilos para VIDEO (HTML→video, HyperFrames,
+   capturas con Playwright, o como referencia para Remotion).
+   Requiere magic-glass.css antes. Usa los mismos 10 colores base (--mg-*),
+   así que un tema cambia también los videos.
+   Escenario base 1280x720 (para 1080p usa --mgv-scale:1.5).
+   ===================================================================== */
+:root,[data-mg-theme],.mg-theme{
+  --mgv-scale:1;
+  --mgv-key:#ffd54a;        /* palabras clave del cierre (editable) */
+  --mgv-intro-bg:color-mix(in srgb,var(--mg-bg) 70%,#0b1f4a); /* fondo navy de la intro */
+  --mgv-glass:color-mix(in srgb,var(--mg-bg) 40%,transparent);
+  --mgv-border:color-mix(in srgb,var(--mg-tint) 22%,transparent);
+}
+
+/* ---------- Escenario ---------- */
+.mgv-stage{position:relative;width:calc(1280px*var(--mgv-scale));height:calc(720px*var(--mgv-scale));overflow:hidden;
+  background:#000;color:#fff;font-family:var(--mg-font);isolation:isolate}
+.mgv-stage>video,.mgv-stage>img,.mgv-media{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+/* Clip vertical dentro de 16:9: el mismo video desenfocado de fondo */
+.mgv-fill-blur{position:absolute;inset:-5%;width:110%;height:110%;object-fit:cover;filter:blur(30px) brightness(.55)}
+
+/* ---------- Burbuja de subtítulos (palabra a palabra) ---------- */
+.mgv-subs{position:absolute;left:0;right:0;bottom:calc(64px*var(--mgv-scale));display:flex;justify-content:center;z-index:10}
+.mgv-bubble{display:inline-flex;flex-wrap:wrap;gap:.28em;max-width:calc(785px*var(--mgv-scale));
+  padding:calc(12px*var(--mgv-scale)) calc(27px*var(--mgv-scale));border-radius:calc(28px*var(--mgv-scale));
+  background:var(--mgv-glass);border:1.5px solid var(--mgv-border);
+  -webkit-backdrop-filter:blur(18px) brightness(.94);backdrop-filter:blur(18px) brightness(.94);
+  box-shadow:inset 0 1px 0 color-mix(in srgb,var(--mg-tint) 25%,transparent),0 10px 30px rgba(0,0,0,.25);
+  font-weight:700;font-size:calc(34px*var(--mgv-scale));line-height:1.25;color:#fff;text-shadow:0 2px 6px rgba(0,0,0,.45);
+  animation:mgv-pop .22s both var(--mg-spring)}
+.mgv-bubble.is-accent{background:linear-gradient(135deg,color-mix(in srgb,var(--mg-c1) 50%,transparent),color-mix(in srgb,var(--mg-c2) 40%,transparent))}
+.mgv-w{opacity:.6;transition:opacity .08s}        /* palabra aún no dicha: 60 % */
+.mgv-w.is-said{opacity:1}
+.mgv-w.is-key{color:var(--mgv-key)}
+
+/* ---------- Etiqueta de nombre estilo iOS ---------- */
+.mgv-nametag{position:absolute;left:calc(40px*var(--mgv-scale));top:calc(36px*var(--mgv-scale));z-index:10;
+  display:flex;align-items:center;gap:calc(16px*var(--mgv-scale));padding:calc(14px*var(--mgv-scale)) calc(28px*var(--mgv-scale));border-radius:999px;
+  background:var(--mgv-glass);border:1.5px solid var(--mgv-border);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);
+  font-weight:600;font-size:calc(28px*var(--mgv-scale));color:#fff;
+  animation:mgv-slide .5s both var(--mg-ease),mgv-out .35s var(--mgv-hold,2.5s) forwards ease-in}
+.mgv-nametag i{width:calc(18px*var(--mgv-scale));height:calc(18px*var(--mgv-scale));border-radius:50%;background:var(--c,var(--mg-c1));box-shadow:0 0 14px var(--c,var(--mg-c1))}
+.mgv-nametag small{font-weight:500;opacity:.65;font-size:.8em}
+
+/* ---------- Cápsula que se expande (nombre → tema) ---------- */
+.mgv-capsule{position:absolute;left:50%;top:calc(36px*var(--mgv-scale));transform:translateX(-50%);z-index:10;
+  padding:calc(12px*var(--mgv-scale)) calc(30px*var(--mgv-scale));border-radius:999px;background:var(--mgv-glass);border:1.5px solid var(--mgv-border);
+  -webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);font-weight:600;font-size:calc(24px*var(--mgv-scale));white-space:nowrap;
+  animation:mg-capsule .7s both var(--mg-ease)}
+
+/* ---------- Intro (fondo navy + título) ---------- */
+.mgv-intro{position:absolute;inset:0;z-index:20;display:grid;place-items:center;text-align:center;padding:8%;
+  background:radial-gradient(60% 70% at 30% 20%,color-mix(in srgb,var(--mg-c1) 35%,transparent),transparent 70%),
+             radial-gradient(50% 60% at 80% 90%,color-mix(in srgb,var(--mg-c2) 30%,transparent),transparent 70%),var(--mgv-intro-bg)}
+.mgv-intro h1{margin:0;font:800 calc(72px*var(--mgv-scale))/1.05 var(--mg-font-display);letter-spacing:-.03em;animation:mg-up .7s both var(--mg-ease)}
+.mgv-intro p{margin:calc(14px*var(--mgv-scale)) 0 0;font-size:calc(26px*var(--mgv-scale));opacity:.75;animation:mg-up .7s .15s both var(--mg-ease)}
+
+/* ---------- Cierre con texto grande ---------- */
+.mgv-close{position:absolute;inset:0;z-index:15;display:grid;place-items:center;padding:calc(80px*var(--mgv-scale));
+  background:rgba(0,0,0,.55);animation:mgv-fade .5s both}
+.mgv-close p{margin:0;font-weight:700;font-size:calc(60px*var(--mgv-scale));line-height:1.2;text-align:center;color:#fff}
+.mgv-close .mgv-w{opacity:0;display:inline-block}
+.mgv-close .mgv-w.is-said{opacity:1;animation:mgv-pop .26s both var(--mg-spring)}
+
+/* ---------- Layouts para llenar pantalla con gráficos ---------- */
+.mgv-split .mgv-person{position:absolute;right:3%;top:6%;width:45%;height:88%;border-radius:calc(28px*var(--mgv-scale));overflow:hidden;
+  border:1.5px solid var(--mgv-border);box-shadow:0 20px 50px rgba(0,0,0,.45);transition:all .6s var(--mg-spring)}
+.mgv-pip .mgv-person{position:absolute;right:3%;bottom:5%;width:28%;aspect-ratio:16/9;border-radius:calc(22px*var(--mgv-scale));overflow:hidden;
+  border:1.5px solid var(--mgv-border);box-shadow:0 20px 50px rgba(0,0,0,.45);transition:all .6s var(--mg-spring)}
+.mgv-person>video,.mgv-person>img{width:100%;height:100%;object-fit:cover}
+.mgv-graphic{position:absolute;inset:0;background:var(--mgv-intro-bg)}
+.mgv-split .mgv-graphic{right:50%}
+
+/* ---------- Animaciones ---------- */
+@keyframes mgv-pop{from{opacity:0;transform:scale(.8)}to{opacity:1;transform:scale(1)}}
+@keyframes mgv-slide{from{opacity:0;transform:translateX(-40px)}to{opacity:1;transform:none}}
+@keyframes mgv-out{to{opacity:0;transform:translateX(-20px)}}
+@keyframes mgv-fade{from{opacity:0}}
