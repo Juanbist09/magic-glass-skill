@@ -9,13 +9,25 @@ Librería CSS + reglas para que cada página salga con el mismo lenguaje visual:
 
 ## Archivos
 - `assets/magic-glass.css` — tokens, presets, componentes y animaciones (prefijo `mg-`). Cópialo junto a la página y enlázalo.
-- `assets/demo/index.html` — demo de todo; ábrelo para ver cada clase en vivo.
+- `assets/theme-template.css` — plantilla para crear un tema propio (10 colores).
+- `assets/demo/index.html` — demo de todo + **editor de colores** que genera el CSS del tema.
 
 ## Cómo aplicarlo
 1. Copia `assets/magic-glass.css` al proyecto (en Next.js/React: impórtalo en el CSS global).
-2. `<body class="mg mg-aurora" data-mg-theme="aurora">`. Temas: `aurora` (azul/violeta/naranja), `noir-gold` (negro y dorado), `ocean`, `light`.
+2. `<body class="mg mg-aurora" data-mg-theme="aurora">`. Temas: `aurora` (azul/violeta/naranja), `noir-gold` (negro y dorado), `ocean`, `rose`, `light`.
 3. Fuentes: Inter (texto), Manrope (titulares), JetBrains Mono (etiquetas). Cárgalas de Google Fonts.
-4. Construye con las clases; personaliza solo cambiando variables `--mg-*` (nunca valores sueltos).
+4. Construye con las clases. **Para los colores de una marca**, crea un tema con `theme-template.css`: solo hay 10 colores base y todo lo demás se calcula desde ellos con `color-mix()`:
+
+| Variable | Qué colorea |
+|---|---|
+| `--mg-bg` / `--mg-ink` / `--mg-mut` | fondo, texto, texto secundario |
+| `--mg-c1` | acento: glow, puntos, borde giratorio, halo, etiquetas |
+| `--mg-c2`, `--mg-c3` | segundo y tercer tono de los degradados y auras |
+| `--mg-warm` → `--mg-warm-2` | degradado del botón/acción principal, chips activos, badges |
+| `--mg-on-warm` | texto encima de ese degradado |
+| `--mg-tint` | tinte del vidrio y brillos |
+
+Reglas: nunca escribas colores fijos en componentes nuevos; usa estas variables o `color-mix(in srgb,var(--mg-c1) 30%,transparent)`. Para un color puntual en un orbe o halo usa `--c` (`style="--c:var(--mg-c3)"`). Si cambias colores en un elemento que no es `body[data-mg-theme]`, añádele la clase `.mg-theme` para que los derivados se recalculen.
 
 ## Clases clave
 | Necesidad | Clase |
@@ -25,11 +37,13 @@ Librería CSS + reglas para que cada página salga con el mismo lenguaje visual:
 | Cápsula tipo Magic Capsule | `.mg-pill` + `.mg-dot`, entra con `.mg-anim-capsule` |
 | Burbuja de diálogo/subtítulo | `.mg-bubble` (`.is-right` para la otra cola) |
 | Orbes de vidrio decorativos | `.mg-orbs > .mg-orb` con `--s --x --y --d` |
-| Glow de acento / dorado | `.mg-glow`, `.mg-glow-gold` |
+| Vidrio tintado con el acento | `.mg-glass-tint` (junto a `.mg-card`) |
+| Burbuja con degradado | `.mg-bubble.is-accent` |
+| Glow de acento / cálido | `.mg-glow`, `.mg-glow-warm` (alias `-gold`) |
 | Halo detrás (backlight) | `.mg-backlight` (`.is-gold`) envolviendo el elemento |
 | Borde de luz giratorio | `.mg-ring` |
-| Texto degradé / dorado | `.mg-text-grad`, `.mg-text-gold` |
-| Botones | `.mg-btn`, `.mg-btn-gold`, `.mg-btn-accent` |
+| Texto degradé | `.mg-text-grad`, `.mg-text-accent`, `.mg-text-warm` |
+| Botones | `.mg-btn`, `.mg-btn-warm` (alias `-gold`), `.mg-btn-accent` |
 | Formularios | `.mg-input`, `.mg-chip` (con `<input>` dentro), `.mg-badge` |
 | Entrada en cascada | `.mg-stagger` en el contenedor |
 | Carga | `.mg-shimmer` |

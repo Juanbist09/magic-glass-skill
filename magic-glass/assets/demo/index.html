@@ -18,9 +18,9 @@
 </style>
 </head>
 <body class="mg mg-aurora" data-mg-theme="aurora">
-<div class="mg-orbs">
+<div class="mg-orbs" style="position:fixed">
   <i class="mg-orb" style="--s:160px;--x:8%;--y:30%;--d:11s"></i>
-  <i class="mg-orb" style="--s:90px;--x:85%;--y:12%;--d:8s;--fx:-18px"></i>
+  <i class="mg-orb" style="--s:90px;--x:85%;--y:12%;--d:8s;--fx:-18px;--c:var(--mg-c3)"></i>
   <i class="mg-orb" style="--s:220px;--x:78%;--y:65%;--d:13s"></i>
 </div>
 <div class="wrap">
@@ -29,6 +29,7 @@
     <button class="mg-btn" data-t="aurora">Aurora</button>
     <button class="mg-btn" data-t="noir-gold">Negro y dorado</button>
     <button class="mg-btn" data-t="ocean">Océano</button>
+    <button class="mg-btn" data-t="rose">Rosa</button>
     <button class="mg-btn" data-t="light">Claro</button>
   </nav>
 
@@ -37,6 +38,17 @@
     <h1 class="mg-h1" style="margin-top:18px">Vidrio, burbujas y <span class="mg-text-grad">luz</span>.</h1>
     <p class="mg-lead" style="margin:auto">Tokens, glows y animaciones listos para copiar. Cambia el tema arriba: todo se recalcula con variables CSS.</p>
   </header>
+
+
+  <section id="editor">
+    <span class="mg-label">00 · Crea tu tema</span>
+    <div class="mg-card" style="margin-top:14px">
+      <p class="mg-lead" style="margin-top:0">Elige tus colores: toda la página cambia en vivo. Luego copia el CSS y pégalo después de <code>magic-glass.css</code>.</p>
+      <div id="pickers" class="grid" style="grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px"></div>
+      <textarea id="out" class="mg-input" rows="7" readonly style="margin-top:16px;font:500 12px var(--mg-font-mono)"></textarea>
+      <div class="row" style="margin-top:12px"><button class="mg-btn mg-btn-warm" id="copy">Copiar CSS</button><button class="mg-btn" id="reset">Restablecer</button></div>
+    </div>
+  </section>
 
   <section>
     <span class="mg-label">01 · Vidrio</span>
@@ -62,7 +74,7 @@
       <div class="mg-glass-dark mg-anim-capsule" style="position:absolute;left:4%;top:7%;padding:10px 20px;border-radius:999px;display:flex;gap:10px;align-items:center"><i class="mg-dot"></i><b>Nombre Apellido</b> <span style="opacity:.6">· Tema</span></div>
       <div style="position:absolute;left:5%;bottom:10%;display:grid;gap:10px">
         <span class="mg-bubble mg-anim-pop">Las burbujas aparecen <em>palabra a palabra</em></span>
-        <span class="mg-bubble is-right mg-anim-pop" style="animation-delay:.4s;justify-self:start">con spring suave ✨</span>
+        <span class="mg-bubble is-right is-accent mg-anim-pop" style="animation-delay:.4s;justify-self:start">con spring suave ✨</span>
       </div>
     </div>
   </section>
@@ -82,8 +94,17 @@
   </section>
 </div>
 <script>
-document.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{document.body.dataset.mgTheme=b.dataset.t;
-  document.body.classList.toggle('mg-aurora',true)});
+const V=[['--mg-bg','Fondo'],['--mg-ink','Texto'],['--mg-mut','Texto 2'],['--mg-c1','Acento'],['--mg-c2','Degradado 2'],['--mg-c3','Degradado 3'],['--mg-warm','Botón inicio'],['--mg-warm-2','Botón fin'],['--mg-on-warm','Texto botón'],['--mg-tint','Tinte vidrio']];
+const B=document.body,P=document.getElementById('pickers'),O=document.getElementById('out');
+const hex=c=>{const x=document.createElement('canvas').getContext('2d');x.fillStyle=c;return x.fillStyle};
+function sync(){V.forEach(([v])=>{document.getElementById('p'+v).value=hex(getComputedStyle(B).getPropertyValue(v).trim())});out()}
+function out(){O.value='[data-mg-theme="mi-marca"]{\n'+V.map(([v])=>'  '+v+':'+document.getElementById('p'+v).value+';').join('\n')+'\n}'}
+V.forEach(([v,l])=>{P.insertAdjacentHTML('beforeend',`<label class="mg-pill" style="justify-content:space-between"><span>${l}</span><input type="color" id="p${v}" style="width:34px;height:26px;border:0;background:none;padding:0;cursor:pointer"></label>`);
+  document.getElementById('p'+v).oninput=e=>{B.style.setProperty(v,e.target.value);out()}});
+document.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{B.removeAttribute('style');B.dataset.mgTheme=b.dataset.t;sync()});
+document.getElementById('reset').onclick=()=>{B.removeAttribute('style');sync()};
+document.getElementById('copy').onclick=()=>{navigator.clipboard.writeText(O.value)};
+B.classList.add('mg-theme');sync();
 </script>
 </body>
 </html>

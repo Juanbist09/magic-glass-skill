@@ -1,0 +1,23 @@
+/* =====================================================================
+   PLANTILLA DE TEMA PROPIO — magic-glass
+   1. Copia este archivo y cárgalo DESPUÉS de magic-glass.css
+   2. Cambia los colores (o genéralos con el editor de la demo)
+   3. Usa <body class="mg mg-aurora" data-mg-theme="mi-marca">
+   Todo lo demás (vidrio, degradados, glows, burbujas, botones) se calcula solo.
+   ===================================================================== */
+[data-mg-theme="mi-marca"]{
+  --mg-bg:#0b0f1f;      /* fondo */
+  --mg-ink:#f4f6ff;     /* texto */
+  --mg-mut:#a9b2d6;     /* texto secundario */
+  --mg-c1:#22d3a6;      /* acento principal */
+  --mg-c2:#3b82f6;      /* 2º color del degradado */
+  --mg-c3:#f472b6;      /* 3º color del degradado */
+  --mg-warm:#fde68a;    /* botón principal: inicio */
+  --mg-warm-2:#f59e0b;  /* botón principal: fin */
+  --mg-on-warm:#2a1c00; /* texto sobre el botón principal */
+  --mg-tint:#ffffff;    /* tinte del vidrio */
+
+  /* Opcional: forma y movimiento */
+  /* --mg-r-lg:30px; --mg-blur-strong:26px; --mg-dur:.6s; */
+  /* --mg-font:"Tu fuente",system-ui,sans-serif; */
+}

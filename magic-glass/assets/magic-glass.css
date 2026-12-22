@@ -1,43 +1,37 @@
 /* =====================================================================
    magic-glass.css — vidrio esmerilado, burbujas y glows (inspirado en MagicOS 10)
    Uso: <link rel="stylesheet" href="magic-glass.css"> y <body class="mg mg-aurora">
-   Presets de tema: data-mg-theme="aurora" (por defecto) | "noir-gold" | "ocean" | "light"
+   Temas incluidos: data-mg-theme="aurora" (por defecto) | "noir-gold" | "ocean" | "rose" | "light"
+
+   TODO el color sale de las 9 variables de "COLORES BASE". Cambia solo esas
+   (o copia theme-template.css) y vidrio, degradados, glows, burbujas y
+   botones se recalculan solos. No hay colores fijos en los componentes.
    ===================================================================== */
 
 /* ---------- 1. TOKENS ---------- */
 :root{
-  /* color */
-  --mg-bg:#080c1c;
-  --mg-ink:#f4f6ff;
-  --mg-mut:#a9b2d6;
-  --mg-accent:#6ea8ff;
-  --mg-accent-2:#a05bff;
-  --mg-gold:#f0c872;
-  --mg-gold-2:#ffe2a3;
-  --mg-gold-3:#f0a85a;
-  --mg-danger:#ff5d6c;
+  /* ===== COLORES BASE (lo único que necesitas editar) ===== */
+  --mg-bg:#080c1c;        /* fondo de la página */
+  --mg-ink:#f4f6ff;       /* texto principal */
+  --mg-mut:#a9b2d6;       /* texto secundario */
+  --mg-c1:#6ea8ff;        /* color 1: acento principal (glow, puntos, links) */
+  --mg-c2:#a05bff;        /* color 2: segundo tono del degradado */
+  --mg-c3:#ff9ec8;        /* color 3: tercer tono del degradado */
+  --mg-warm:#ffe2a3;      /* botón/acción principal (inicio del degradado) */
+  --mg-warm-2:#f0a85a;    /* botón/acción principal (fin del degradado) */
+  --mg-on-warm:#2a1c00;   /* texto encima del botón principal */
+  --mg-tint:#ffffff;      /* tinte del vidrio (blanco = vidrio claro) */
+
   /* vidrio */
-  --mg-glass:rgba(255,255,255,.09);
-  --mg-glass-2:rgba(255,255,255,.14);
-  --mg-glass-dark:rgba(14,16,24,.42);
-  --mg-border:rgba(255,255,255,.18);
-  --mg-highlight:inset 0 1px 0 rgba(255,255,255,.28);
   --mg-blur:18px;
   --mg-blur-strong:26px;
   --mg-sat:1.5;
-  /* auras de fondo (4 manchas de color) */
-  --mg-aura-1:#3b5bff66;
-  --mg-aura-2:#b04bff55;
-  --mg-aura-3:#ff9a4a44;
-  --mg-aura-4:#17c3b244;
   /* forma */
-  --mg-r-sm:16px;
-  --mg-r:22px;
-  --mg-r-lg:30px;
-  --mg-r-pill:999px;
+  --mg-r-sm:16px; --mg-r:22px; --mg-r-lg:30px; --mg-r-pill:999px;
   /* sombras */
-  --mg-shadow:0 20px 50px -24px rgba(0,0,0,.8);
-  --mg-shadow-float:0 14px 40px rgba(0,0,0,.35);
+  --mg-shade:#000;
+  --mg-shadow:0 20px 50px -24px color-mix(in srgb,var(--mg-shade) 80%,transparent);
+  --mg-shadow-float:0 14px 40px color-mix(in srgb,var(--mg-shade) 35%,transparent);
   /* tipografía */
   --mg-font:Inter,"Segoe UI Variable","Segoe UI",system-ui,sans-serif;
   --mg-font-display:Manrope,Inter,system-ui,sans-serif;
@@ -48,24 +42,56 @@
   --mg-dur:.6s;
 }
 
-/* ---------- 2. PRESETS DE TEMA ---------- */
+/* Derivados: se recalculan en cualquier elemento que cambie un color base
+   (por eso van en :root, [data-mg-theme] y .mg-theme). */
+:root,[data-mg-theme],.mg-theme{
+  /* ===== DERIVADOS (se calculan solos; no hace falta tocarlos) ===== */
+  --mg-glass:color-mix(in srgb,var(--mg-tint) 9%,transparent);
+  --mg-glass-2:color-mix(in srgb,var(--mg-tint) 15%,transparent);
+  --mg-glass-dark:color-mix(in srgb,var(--mg-bg) 45%,transparent);
+  --mg-border:color-mix(in srgb,var(--mg-tint) 18%,transparent);
+  --mg-highlight:inset 0 1px 0 color-mix(in srgb,var(--mg-tint) 28%,transparent);
+  --mg-field:color-mix(in srgb,var(--mg-bg) 40%,transparent);
+  --mg-grad:linear-gradient(90deg,var(--mg-warm),var(--mg-c3),var(--mg-c1));
+  --mg-grad-accent:linear-gradient(135deg,var(--mg-c1),var(--mg-c2));
+  --mg-grad-warm:linear-gradient(135deg,var(--mg-warm),var(--mg-warm-2));
+  /* auras del fondo: por defecto salen de los colores base */
+  --mg-aura-1:color-mix(in srgb,var(--mg-c1) 40%,transparent);
+  --mg-aura-2:color-mix(in srgb,var(--mg-c2) 35%,transparent);
+  --mg-aura-3:color-mix(in srgb,var(--mg-warm-2) 27%,transparent);
+  --mg-aura-4:color-mix(in srgb,var(--mg-c3) 22%,transparent);
+  /* compatibilidad con nombres antiguos */
+  --mg-accent:var(--mg-c1); --mg-accent-2:var(--mg-c2);
+  --mg-gold:var(--mg-warm-2); --mg-gold-2:var(--mg-warm); --mg-gold-3:var(--mg-warm-2);
+
+}
+
+/* ---------- 2. TEMAS INCLUIDOS (solo cambian colores base) ---------- */
 [data-mg-theme="noir-gold"]{
   --mg-bg:#07070a; --mg-ink:#f7f1e3; --mg-mut:#b9ad94;
-  --mg-accent:#f0c872; --mg-accent-2:#c8902e;
-  --mg-glass:rgba(255,236,200,.06); --mg-glass-2:rgba(255,236,200,.11);
-  --mg-border:rgba(240,200,114,.28);
-  --mg-aura-1:#f0c87240; --mg-aura-2:#8a5a1a40; --mg-aura-3:#ffe2a326; --mg-aura-4:#3a2a1033;
+  --mg-c1:#f0c872; --mg-c2:#c8902e; --mg-c3:#fff3cf;
+  --mg-warm:#ffe2a3; --mg-warm-2:#d9a441; --mg-on-warm:#2a1c00; --mg-tint:#ffecc8;
 }
 [data-mg-theme="ocean"]{
-  --mg-bg:#04121c; --mg-accent:#4fd1ff; --mg-accent-2:#17c3b2;
-  --mg-aura-1:#1a8cff55; --mg-aura-2:#17c3b255; --mg-aura-3:#5b6bff40; --mg-aura-4:#00e0c033;
+  --mg-bg:#04121c; --mg-ink:#effaff; --mg-mut:#9fc0cf;
+  --mg-c1:#4fd1ff; --mg-c2:#17c3b2; --mg-c3:#8f9bff;
+  --mg-warm:#7ff0e0; --mg-warm-2:#1fa8d6; --mg-on-warm:#022028; --mg-tint:#ffffff;
+}
+[data-mg-theme="rose"]{
+  --mg-bg:#14070f; --mg-ink:#fff1f6; --mg-mut:#d4a9bb;
+  --mg-c1:#ff7eb6; --mg-c2:#b45cff; --mg-c3:#ffc2a8;
+  --mg-warm:#ffd1e3; --mg-warm-2:#ff6fa5; --mg-on-warm:#3a0018; --mg-tint:#ffffff;
 }
 [data-mg-theme="light"]{
   --mg-bg:#eef1f8; --mg-ink:#141a2e; --mg-mut:#5b6482;
-  --mg-glass:rgba(255,255,255,.55); --mg-glass-2:rgba(255,255,255,.75);
-  --mg-border:rgba(255,255,255,.9); --mg-highlight:inset 0 1px 0 #fff;
-  --mg-shadow:0 20px 50px -28px rgba(40,50,90,.45);
-  --mg-aura-1:#7c9bff66; --mg-aura-2:#e3a0ff55; --mg-aura-3:#ffc09a55; --mg-aura-4:#7fe6d955;
+  --mg-c1:#4f7bff; --mg-c2:#b05cff; --mg-c3:#ff8fb8;
+  --mg-warm:#ffd98a; --mg-warm-2:#f0953a; --mg-on-warm:#2a1c00;
+  --mg-tint:#ffffff; --mg-shade:#28325a;
+  --mg-glass:color-mix(in srgb,var(--mg-tint) 55%,transparent);
+  --mg-glass-2:color-mix(in srgb,var(--mg-tint) 75%,transparent);
+  --mg-border:color-mix(in srgb,var(--mg-tint) 90%,transparent);
+  --mg-field:color-mix(in srgb,var(--mg-tint) 60%,transparent);
+  --mg-shadow:0 20px 50px -28px color-mix(in srgb,var(--mg-shade) 45%,transparent);
 }
 
 /* ---------- 3. BASE ---------- */
@@ -82,89 +108,94 @@
   filter:blur(10px);animation:mg-drift 18s ease-in-out infinite alternate}
 /* Variante estática "spotlight" (dos focos) */
 .mg-spotlight{background:
-  radial-gradient(1200px 700px at 15% -10%,color-mix(in srgb,var(--mg-accent) 22%,transparent) 0,transparent 60%),
-  radial-gradient(900px 600px at 100% 10%,color-mix(in srgb,var(--mg-accent-2) 22%,transparent) 0,transparent 55%),
+  radial-gradient(1200px 700px at 15% -10%,color-mix(in srgb,var(--mg-c1) 22%,transparent) 0,transparent 60%),
+  radial-gradient(900px 600px at 100% 10%,color-mix(in srgb,var(--mg-c2) 22%,transparent) 0,transparent 55%),
   var(--mg-bg)}
 
 /* ---------- 4. VIDRIO ---------- */
-.mg-glass{background:linear-gradient(160deg,var(--mg-glass-2),var(--mg-glass));border:1px solid var(--mg-border);border-radius:var(--mg-r-lg);
+.mg-glass,.mg-card{background:linear-gradient(160deg,var(--mg-glass-2),var(--mg-glass));border:1px solid var(--mg-border);border-radius:var(--mg-r-lg);
   -webkit-backdrop-filter:blur(var(--mg-blur-strong)) saturate(var(--mg-sat));backdrop-filter:blur(var(--mg-blur-strong)) saturate(var(--mg-sat));
   box-shadow:var(--mg-shadow),var(--mg-highlight)}
-.mg-glass-dark{background:var(--mg-glass-dark);border:1px solid var(--mg-border);border-radius:18px;color:#fff;
+.mg-card{padding:26px}
+/* Vidrio tintado con el color de acento */
+.mg-glass-tint{background:linear-gradient(160deg,color-mix(in srgb,var(--mg-c1) 22%,transparent),color-mix(in srgb,var(--mg-c2) 10%,transparent))}
+.mg-glass-dark{background:var(--mg-glass-dark);border:1px solid var(--mg-border);border-radius:18px;color:var(--mg-ink);
   -webkit-backdrop-filter:blur(var(--mg-blur)) saturate(140%);backdrop-filter:blur(var(--mg-blur)) saturate(140%);
   box-shadow:var(--mg-shadow-float),var(--mg-highlight)}
-.mg-card{background:linear-gradient(160deg,var(--mg-glass-2),var(--mg-glass));border:1px solid var(--mg-border);border-radius:var(--mg-r-lg);padding:26px;
-  -webkit-backdrop-filter:blur(var(--mg-blur-strong)) saturate(var(--mg-sat));backdrop-filter:blur(var(--mg-blur-strong)) saturate(var(--mg-sat));
-  box-shadow:var(--mg-shadow),var(--mg-highlight)}
 
 /* Cápsula / píldora (tipo "Magic Capsule") */
 .mg-pill{display:inline-flex;align-items:center;gap:10px;padding:8px 18px;border-radius:var(--mg-r-pill);background:var(--mg-glass);border:1px solid var(--mg-border);
   -webkit-backdrop-filter:blur(var(--mg-blur));backdrop-filter:blur(var(--mg-blur));font-weight:600;font-size:14px}
 .mg-kicker{display:inline-block;padding:6px 16px;border-radius:var(--mg-r-pill);background:var(--mg-glass);border:1px solid var(--mg-border);
-  -webkit-backdrop-filter:blur(var(--mg-blur));backdrop-filter:blur(var(--mg-blur));letter-spacing:4px;font-size:11px;font-weight:600;color:var(--mg-gold-2);text-transform:uppercase}
-.mg-dot{width:9px;height:9px;border-radius:50%;background:var(--mg-accent);box-shadow:0 0 12px var(--mg-accent)}
+  -webkit-backdrop-filter:blur(var(--mg-blur));backdrop-filter:blur(var(--mg-blur));letter-spacing:4px;font-size:11px;font-weight:600;color:var(--mg-warm);text-transform:uppercase}
+.mg-dot{width:9px;height:9px;border-radius:50%;background:var(--mg-c1);box-shadow:0 0 12px var(--mg-c1)}
 
 /* Burbuja de texto (subtítulo/diálogo) */
-.mg-bubble{position:relative;display:inline-block;max-width:34ch;padding:14px 20px;border-radius:24px 24px 24px 8px;background:var(--mg-glass-dark);border:1px solid var(--mg-border);color:#fff;
+.mg-bubble{position:relative;display:inline-block;max-width:34ch;padding:14px 20px;border-radius:24px 24px 24px 8px;background:var(--mg-glass-dark);border:1px solid var(--mg-border);color:var(--mg-ink);
   -webkit-backdrop-filter:blur(var(--mg-blur)) saturate(140%);backdrop-filter:blur(var(--mg-blur)) saturate(140%);box-shadow:var(--mg-shadow-float),var(--mg-highlight)}
 .mg-bubble.is-right{border-radius:24px 24px 8px 24px}
-.mg-bubble em{font-style:normal;color:rgba(255,255,255,.55)}
+.mg-bubble.is-accent{background:linear-gradient(135deg,color-mix(in srgb,var(--mg-c1) 55%,transparent),color-mix(in srgb,var(--mg-c2) 45%,transparent))}
+.mg-bubble em{font-style:normal;color:color-mix(in srgb,var(--mg-ink) 55%,transparent)}
 
-/* Burbujas decorativas flotantes (orbes de vidrio) */
+/* Burbujas decorativas flotantes (orbes de vidrio). --c cambia su color */
 .mg-orbs{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:0}
 .mg-orb{position:absolute;border-radius:50%;width:var(--s,120px);height:var(--s,120px);left:var(--x,50%);top:var(--y,50%);
-  background:radial-gradient(circle at 30% 28%,rgba(255,255,255,.55),rgba(255,255,255,.08) 38%,transparent 62%),radial-gradient(circle at 70% 80%,color-mix(in srgb,var(--mg-accent) 35%,transparent),transparent 60%);
-  border:1px solid rgba(255,255,255,.22);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);
+  background:radial-gradient(circle at 30% 28%,color-mix(in srgb,var(--mg-tint) 55%,transparent),color-mix(in srgb,var(--mg-tint) 8%,transparent) 38%,transparent 62%),
+    radial-gradient(circle at 70% 80%,color-mix(in srgb,var(--c,var(--mg-c1)) 35%,transparent),transparent 60%);
+  border:1px solid color-mix(in srgb,var(--mg-tint) 22%,transparent);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);
   animation:mg-float var(--d,9s) ease-in-out infinite alternate}
 
 /* ---------- 5. GLOWS / RETROILUMINACIÓN ---------- */
-.mg-glow{box-shadow:0 0 0 1px color-mix(in srgb,var(--mg-accent) 40%,transparent),0 10px 40px -8px var(--mg-accent),var(--mg-highlight)}
-.mg-glow-gold{box-shadow:0 0 0 1px #ffe2a380,0 14px 40px -10px var(--mg-gold-3),var(--mg-highlight)}
-/* Halo detrás de un elemento (backlight) */
+.mg-glow{box-shadow:0 0 0 1px color-mix(in srgb,var(--mg-c1) 40%,transparent),0 10px 40px -8px var(--mg-c1),var(--mg-highlight)}
+.mg-glow-gold,.mg-glow-warm{box-shadow:0 0 0 1px color-mix(in srgb,var(--mg-warm) 50%,transparent),0 14px 40px -10px var(--mg-warm-2),var(--mg-highlight)}
+/* Halo detrás de un elemento (backlight). --c cambia el color */
 .mg-backlight{position:relative;isolation:isolate}
 .mg-backlight::before{content:"";position:absolute;inset:-18%;z-index:-1;border-radius:inherit;
-  background:radial-gradient(closest-side,var(--mg-accent),transparent);filter:blur(40px);opacity:.7;animation:mg-breathe 4s ease-in-out infinite}
-.mg-backlight.is-gold::before{background:radial-gradient(closest-side,var(--mg-gold),transparent)}
+  background:radial-gradient(closest-side,var(--c,var(--mg-c1)),transparent);filter:blur(40px);opacity:.7;animation:mg-breathe 4s ease-in-out infinite}
+.mg-backlight.is-gold,.mg-backlight.is-warm{--c:var(--mg-warm-2)}
 /* Borde de luz giratorio */
 .mg-ring{position:relative;isolation:isolate}
 .mg-ring::after{content:"";position:absolute;inset:-1px;border-radius:inherit;padding:1px;z-index:1;pointer-events:none;
-  background:conic-gradient(from var(--mg-angle,0deg),transparent 0 70%,var(--mg-accent) 85%,#fff 90%,transparent 100%);
+  background:conic-gradient(from var(--mg-angle,0deg),transparent 0 70%,var(--mg-c1) 85%,var(--mg-tint) 90%,transparent 100%);
   -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;animation:mg-spin 4s linear infinite}
 @property --mg-angle{syntax:"<angle>";inherits:false;initial-value:0deg}
-/* Texto con degradé */
-.mg-text-grad{background:linear-gradient(90deg,#ffe2a3,#ff9ec8,#a9b8ff);-webkit-background-clip:text;background-clip:text;color:transparent}
-.mg-text-gold{background:linear-gradient(180deg,#fff3cf,var(--mg-gold) 55%,#b8791c);-webkit-background-clip:text;background-clip:text;color:transparent}
+/* Texto con degradé (usa los colores base) */
+.mg-text-grad{background:var(--mg-grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+.mg-text-gold,.mg-text-warm{background:linear-gradient(180deg,color-mix(in srgb,var(--mg-warm) 60%,#fff),var(--mg-warm) 45%,var(--mg-warm-2));-webkit-background-clip:text;background-clip:text;color:transparent}
+.mg-text-accent{background:var(--mg-grad-accent);-webkit-background-clip:text;background-clip:text;color:transparent}
 
 /* ---------- 6. COMPONENTES ---------- */
 .mg-h1{font:800 clamp(34px,6vw,68px)/1.02 var(--mg-font-display);letter-spacing:-.03em;margin:0 0 14px}
 .mg-h2{font:800 clamp(26px,3.6vw,40px)/1.1 var(--mg-font-display);letter-spacing:-.02em;margin:0 0 8px}
 .mg-lead{color:var(--mg-mut);max-width:62ch}
-.mg-label{font:500 12px var(--mg-font-mono);letter-spacing:.12em;text-transform:uppercase;color:var(--mg-accent)}
+.mg-label{font:500 12px var(--mg-font-mono);letter-spacing:.12em;text-transform:uppercase;color:var(--mg-c1)}
 
-.mg-btn{cursor:pointer;border:0;border-radius:var(--mg-r-pill);padding:14px 26px;font:650 15px var(--mg-font);color:var(--mg-ink);transition:transform .22s var(--mg-ease),box-shadow .22s;
-  background:var(--mg-glass);border:1px solid var(--mg-border);-webkit-backdrop-filter:blur(var(--mg-blur));backdrop-filter:blur(var(--mg-blur));box-shadow:0 14px 28px -14px #000c,inset 0 1px 0 #fff5}
+.mg-btn{cursor:pointer;border-radius:var(--mg-r-pill);padding:14px 26px;font:650 15px var(--mg-font);color:var(--mg-ink);transition:transform .22s var(--mg-ease),box-shadow .22s;
+  background:var(--mg-glass);border:1px solid var(--mg-border);-webkit-backdrop-filter:blur(var(--mg-blur));backdrop-filter:blur(var(--mg-blur));
+  box-shadow:0 14px 28px -14px color-mix(in srgb,var(--mg-shade) 80%,transparent),var(--mg-highlight)}
 .mg-btn:hover{transform:translateY(-3px) scale(1.01)}
 .mg-btn:active{transform:scale(.97)}
-.mg-btn-gold{background:linear-gradient(135deg,var(--mg-gold-2),var(--mg-gold-3));color:#2a1c00;border-color:#ffe2a3}
-.mg-btn-accent{background:linear-gradient(135deg,var(--mg-accent),var(--mg-accent-2));color:#fff;border-color:transparent}
+.mg-btn-gold,.mg-btn-warm{background:var(--mg-grad-warm);color:var(--mg-on-warm);border-color:var(--mg-warm)}
+.mg-btn-accent{background:var(--mg-grad-accent);color:#fff;border-color:transparent}
 
-.mg-input{width:100%;padding:13px 15px;border:1px solid var(--mg-border);border-radius:18px;font:inherit;color:var(--mg-ink);background:rgba(8,12,28,.35);transition:.2s;
+.mg-input{width:100%;padding:13px 15px;border:1px solid var(--mg-border);border-radius:18px;font:inherit;color:var(--mg-ink);background:var(--mg-field);transition:.2s;
   -webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
-[data-mg-theme="light"] .mg-input{background:rgba(255,255,255,.6)}
-.mg-input:focus{outline:0;border-color:var(--mg-gold);box-shadow:0 0 0 4px color-mix(in srgb,var(--mg-gold) 18%,transparent)}
+.mg-input::placeholder{color:var(--mg-mut)}
+.mg-input:focus{outline:0;border-color:var(--mg-warm-2);box-shadow:0 0 0 4px color-mix(in srgb,var(--mg-warm-2) 18%,transparent)}
 
 .mg-chip{display:inline-grid;place-items:center;gap:6px;padding:16px 14px;border-radius:24px;border:1px solid var(--mg-border);background:var(--mg-glass);cursor:pointer;font-weight:600;
   transition:.25s var(--mg-ease);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
 .mg-chip:hover{transform:translateY(-3px);background:var(--mg-glass-2)}
-.mg-chip.is-on,.mg-chip:has(input:checked){background:linear-gradient(160deg,#ffe2a3dd,#f0a85adb);border-color:#ffe2a3;color:#2a1c00;box-shadow:0 14px 30px -12px #f0a85acc,inset 0 1px 0 #fff9}
+.mg-chip.is-on,.mg-chip:has(input:checked){background:var(--mg-grad-warm);border-color:var(--mg-warm);color:var(--mg-on-warm);
+  box-shadow:0 14px 30px -12px var(--mg-warm-2),var(--mg-highlight)}
 .mg-chip input{display:none}
 
-.mg-badge{display:inline-grid;place-items:center;width:32px;height:32px;border-radius:12px;font-weight:700;font-size:13px;color:#2a1c00;
-  background:linear-gradient(135deg,var(--mg-gold-2),var(--mg-gold-3));box-shadow:0 6px 16px -6px var(--mg-gold-3)}
+.mg-badge{display:inline-grid;place-items:center;width:32px;height:32px;border-radius:12px;font-weight:700;font-size:13px;color:var(--mg-on-warm);
+  background:var(--mg-grad-warm);box-shadow:0 6px 16px -6px var(--mg-warm-2)}
 
 /* Viñeta para poner texto sobre foto/video */
-.mg-vignette{position:absolute;inset:0;background:radial-gradient(ellipse at 40% 40%,transparent 35%,rgba(0,0,0,.72) 100%);pointer-events:none}
-.mg-fade-left{position:absolute;inset:0;background:linear-gradient(90deg,rgba(5,8,20,.85) 0,rgba(5,8,20,0) 55%);pointer-events:none}
+.mg-vignette{position:absolute;inset:0;background:radial-gradient(ellipse at 40% 40%,transparent 35%,color-mix(in srgb,var(--mg-shade) 72%,transparent) 100%);pointer-events:none}
+.mg-fade-left{position:absolute;inset:0;background:linear-gradient(90deg,color-mix(in srgb,var(--mg-bg) 85%,transparent) 0,transparent 55%);pointer-events:none}
 
 /* ---------- 7. ANIMACIONES ---------- */
 @keyframes mg-drift{to{transform:translate3d(-2%,3%,0) scale(1.06)}}
@@ -182,12 +213,12 @@
 .mg-stagger>*{animation:mg-up var(--mg-dur) both var(--mg-ease)}
 .mg-stagger>*:nth-child(2){animation-delay:.08s}.mg-stagger>*:nth-child(3){animation-delay:.16s}
 .mg-stagger>*:nth-child(4){animation-delay:.24s}.mg-stagger>*:nth-child(5){animation-delay:.32s}.mg-stagger>*:nth-child(6){animation-delay:.40s}
-.mg-shimmer{background:linear-gradient(110deg,transparent 30%,rgba(255,255,255,.35) 50%,transparent 70%) 0 0/200% 100%,var(--mg-glass);animation:mg-shimmer 2.4s linear infinite}
+.mg-shimmer{background:linear-gradient(110deg,transparent 30%,color-mix(in srgb,var(--mg-tint) 35%,transparent) 50%,transparent 70%) 0 0/200% 100%,var(--mg-glass);animation:mg-shimmer 2.4s linear infinite}
 
 @media (prefers-reduced-motion:reduce){
   .mg *,.mg-aurora::before{animation:none!important;transition:none!important}
 }
 /* Respaldo si el navegador no soporta backdrop-filter */
 @supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
-  .mg-glass,.mg-card,.mg-glass-dark,.mg-bubble{background:color-mix(in srgb,var(--mg-bg) 85%,#fff 15%)}
+  .mg-glass,.mg-card,.mg-glass-dark,.mg-bubble{background:color-mix(in srgb,var(--mg-bg) 85%,var(--mg-tint) 15%)}
 }
