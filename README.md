@@ -1,10 +1,10 @@
-﻿# Magic Glass â€” skill de Claude Code
+# Magic Glass — skill de Claude Code
 
-Estilo web de **vidrio esmerilado inspirado en MagicOS 10**: glassmorphism, burbujas, orbes flotantes, fondos aurora, glows/retroiluminaciÃ³n y animaciones suaves, con **4 presets de tema** (Aurora, Negro y dorado, OcÃ©ano, Claro).
+Estilo web de **vidrio esmerilado inspirado en MagicOS 10**: glassmorphism, burbujas, orbes flotantes, fondos aurora, glows/retroiluminación y animaciones suaves, con **4 presets de tema** (Aurora, Negro y dorado, Océano, Claro).
 
-Funciona como skill de [Claude Code](https://claude.com/claude-code) y tambiÃ©n como un simple archivo CSS que puedes usar en cualquier web.
+Funciona como skill de [Claude Code](https://claude.com/claude-code) y también como un simple archivo CSS que puedes usar en cualquier web.
 
-## InstalaciÃ³n (Claude Code)
+## Instalación (Claude Code)
 
 **macOS / Linux**
 ```bash
@@ -35,10 +35,10 @@ Abre `magic-glass/assets/demo/index.html` en el navegador.
 ## Contenido
 ```
 magic-glass/
-â”œâ”€â”€ SKILL.md              instrucciones para Claude
-â””â”€â”€ assets/
-    â”œâ”€â”€ magic-glass.css   tokens, presets, componentes, animaciones
-    â””â”€â”€ demo/index.html   demo interactiva
+├── SKILL.md              instrucciones para Claude
+└── assets/
+    ├── magic-glass.css   tokens, presets, componentes, animaciones
+    └── demo/index.html   demo interactiva
 ```
 
 Inspirado en el lenguaje visual de MagicOS 10; no es un producto oficial ni usa recursos de HONOR. Licencia MIT.
