@@ -1,0 +1,53 @@
+/* Prisma Design · transiciones. Se elige con <html data-px-tr="NOMBRE">.
+   fundido | deslizar | circulo | barrido | persianas | vidrio | zoom | giro | elemento | cortina */
+@view-transition { navigation: auto; }
+@media (prefers-reduced-motion: reduce) { @view-transition { navigation: none; } }
+
+/* elemento que viaja: la clase en UN solo elemento de cada vista */
+[data-px-tr="elemento"] .px-viaja { view-transition-name: px-viaja; width: fit-content; }
+
+::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation-duration:.7s; animation-timing-function:cubic-bezier(.7,0,.2,1); }
+:is([data-px-tr="deslizar"],[data-px-tr="circulo"],[data-px-tr="barrido"],[data-px-tr="persianas"])::view-transition-old(*),
+:is([data-px-tr="deslizar"],[data-px-tr="circulo"],[data-px-tr="barrido"],[data-px-tr="persianas"])::view-transition-new(*) { mix-blend-mode:normal; }
+
+[data-px-tr="deslizar"]::view-transition-old(*) { animation-name:px-sal-izq; }
+[data-px-tr="deslizar"]::view-transition-new(*) { animation-name:px-entra-der; }
+@keyframes px-sal-izq { to { transform:translateX(-100%); } }
+@keyframes px-entra-der { from { transform:translateX(100%); } }
+
+[data-px-tr="circulo"]::view-transition-old(*),
+[data-px-tr="barrido"]::view-transition-old(*),
+[data-px-tr="persianas"]::view-transition-old(*) { animation:none; }
+
+[data-px-tr="circulo"]::view-transition-new(*) { animation-name:px-circulo; }
+@keyframes px-circulo { from { clip-path:circle(0 at var(--px-x,50%) var(--px-y,50%)); } to { clip-path:circle(150% at var(--px-x,50%) var(--px-y,50%)); } }
+
+[data-px-tr="barrido"]::view-transition-new(*) { animation-name:px-barrido; }
+@keyframes px-barrido { from { clip-path:polygon(0 0,0 0,-30% 100%,-30% 100%); } to { clip-path:polygon(0 0,130% 0,100% 100%,-30% 100%); } }
+
+@property --px-h { syntax:"<percentage>"; inherits:false; initial-value:0%; }
+[data-px-tr="persianas"]::view-transition-new(*) {
+  -webkit-mask:repeating-linear-gradient(90deg,#000 0 var(--px-h),#0000 var(--px-h) 100%) 0 0/12.5% 100%;
+          mask:repeating-linear-gradient(90deg,#000 0 var(--px-h),#0000 var(--px-h) 100%) 0 0/12.5% 100%;
+  animation-name:px-persianas; }
+@keyframes px-persianas { from { --px-h:0%; } to { --px-h:101%; } }
+
+[data-px-tr="vidrio"]::view-transition-old(*) { animation-name:px-empana; }
+[data-px-tr="vidrio"]::view-transition-new(*) { animation-name:px-desempana; }
+@keyframes px-empana { to { filter:blur(12px); opacity:0; transform:scale(1.06); } }
+@keyframes px-desempana { from { filter:blur(12px); opacity:0; transform:scale(.96); } }
+
+[data-px-tr="zoom"]::view-transition-old(*) { animation-name:px-zoom-sale; }
+[data-px-tr="zoom"]::view-transition-new(*) { animation-name:px-zoom-entra; }
+@keyframes px-zoom-sale { to { transform:scale(2.4); opacity:0; } }
+@keyframes px-zoom-entra { from { transform:scale(.5); opacity:0; } }
+
+[data-px-tr="giro"]::view-transition-old(*) { animation:.35s ease-in both px-giro-sale; }
+[data-px-tr="giro"]::view-transition-new(*) { animation:.35s ease-out .35s both px-giro-entra; }
+@keyframes px-giro-sale { to { transform:perspective(1200px) rotateY(-90deg); } }
+@keyframes px-giro-entra { from { transform:perspective(1200px) rotateY(90deg); } }
+
+/* cortina: no depende de View Transitions. Color: --px-cortina */
+[data-px-tr="cortina"]::view-transition-old(*), [data-px-tr="cortina"]::view-transition-new(*) { animation:none; }
+.px-cortina { position:fixed; inset:0; z-index:9999; display:grid; place-items:center; pointer-events:none;
+  background:var(--px-cortina,#d9b565); color:var(--px-cortina-ink,#111); font:800 2rem system-ui,sans-serif; }

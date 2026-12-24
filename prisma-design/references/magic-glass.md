@@ -1,23 +1,18 @@
----
-name: magic-glass
-description: Estilo visual de vidrio esmerilado inspirado en MagicOS 10 para webs Y videos — glassmorphism, tarjetas y burbujas de vidrio, orbes flotantes, fondos aurora, retroiluminación (glow/backlight), degradados que siguen el color elegido y animaciones suaves, con temas editables (aurora, negro y dorado, océano, rosa, claro o los colores de una marca). Úsala cuando pidan una web, landing, formulario, tarjeta, intro, subtítulos o gráfico "con vidrio", "glass", "estilo MagicOS/iOS", "burbujas", "glow", "negro y dorado" o "con mis colores".
----
-
 # Magic Glass
 
 Eres el diseñador. Cuando esta skill aplica, construye la página o el video con este lenguaje visual: **vidrio con profundidad, luz detrás y movimiento suave**, en los colores que pida la persona.
 
 ## Flujo (síguelo siempre)
 1. **Colores.** Si la persona da colores de marca, crea un tema propio (ver "Temas"). Si no, elige el tema que encaje: `aurora` (por defecto), `noir-gold` (lujo, eventos, negro y dorado), `ocean` (tecnología, salud), `rose` (belleza, moda), `light` (fondos claros).
-2. **Copia el CSS al proyecto.** Copia `assets/magic-glass.css` (y `assets/video/magic-glass-video.css` si es video) junto a la página o impórtalo en el CSS global (Next.js/React/Vite). No lo reescribas: úsalo y extiéndelo.
+2. **Copia el CSS al proyecto.** Copia `assets/magic-glass/magic-glass.css` (y `assets/magic-glass/video/magic-glass-video.css` si es video) junto a la página o impórtalo en el CSS global (Next.js/React/Vite). No lo reescribas: úsalo y extiéndelo.
 3. **Monta la base:** `<body class="mg mg-aurora mg-theme" data-mg-theme="TEMA">` + fuentes Inter, Manrope y JetBrains Mono (Google Fonts).
 4. **Construye con las clases** de la tabla. Para cualquier componente nuevo usa solo variables `--mg-*` (nunca un color fijo).
 5. **Verifica** en navegador a 1440 px y 375 px: vidrio visible, texto legible, sin errores de consola.
 
-`assets/demo/index.html` y `assets/video/demo-video.html` son ejemplos de referencia para ti: léelos si necesitas ver cómo se combinan las clases. No hace falta entregarlos.
+`assets/magic-glass/demo/index.html` y `assets/magic-glass/video/demo-video.html` son ejemplos de referencia para ti: léelos si necesitas ver cómo se combinan las clases. No hace falta entregarlos.
 
 ## Temas: todo el color sale de 10 variables
-Vidrio, degradados, glows, halos, burbujas, botones y auras se calculan con `color-mix()` desde estas variables. Para los colores de una marca, añade esto **después** de `magic-glass.css` (plantilla en `assets/theme-template.css`):
+Vidrio, degradados, glows, halos, burbujas, botones y auras se calculan con `color-mix()` desde estas variables. Para los colores de una marca, añade esto **después** de `magic-glass.css` (plantilla en `assets/magic-glass/theme-template.css`):
 
 ```css
 [data-mg-theme="marca"]{
@@ -52,8 +47,8 @@ Vidrio, degradados, glows, halos, burbujas, botones y auras se calculan con `col
 
 ## Video
 Mismo estilo y mismos temas. Hay dos caminos:
-- **HTML → video** (HyperFrames, Playwright, captura): `assets/video/magic-glass-video.css` sobre un `.mgv-stage` de 1280×720 (`--mgv-scale:1.5` para 1080p).
-- **Remotion:** copia `assets/video/remotion/MagicGlass.tsx` y usa `<Intro>`, `<NombreTag>`, `<Burbuja>`, `<Cierre>` con `theme={THEMES.aurora}` (o añade el tema de la marca al objeto `THEMES`).
+- **HTML → video** (HyperFrames, Playwright, captura): `assets/magic-glass/video/magic-glass-video.css` sobre un `.mgv-stage` de 1280×720 (`--mgv-scale:1.5` para 1080p).
+- **Remotion:** copia `assets/magic-glass/video/remotion/MagicGlass.tsx` y usa `<Intro>`, `<NombreTag>`, `<Burbuja>`, `<Cierre>` con `theme={THEMES.aurora}` (o añade el tema de la marca al objeto `THEMES`).
 
 | Pieza | Web/HTML | Remotion | Reglas |
 |---|---|---|---|

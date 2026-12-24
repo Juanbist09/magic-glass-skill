@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="es" data-px-tr="vidrio" data-px-marca="PRISMA">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Prisma Design · estilos y transiciones</title>
+<link rel="icon" href="data:,">
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Caveat:wght@700&family=Cormorant+Garamond:wght@400;600&family=Fraunces:opsz,wght@9..144,400;9..144,700&family=Inter:wght@400;600&family=Manrope:wght@300;700;800&family=Orbitron:wght@700;900&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="prisma-estilos.css">
+<link rel="stylesheet" href="prisma-transiciones.css">
+<script src="prisma-transiciones.js"></script>
+<style>
+:root{view-transition-name:none}
+body{margin:0;background:#0d0e12;color:#eef0f5;font:13px/1.5 Inter,system-ui,sans-serif;padding:12px 16px}
+.panel{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:8px}
+.panel b{width:80px;color:#9aa0b4;font-weight:600}
+.panel button{font:600 12px Inter,sans-serif;color:#eef0f5;background:#1b1d25;border:1px solid #2e313d;border-radius:99px;padding:5px 11px;cursor:pointer}
+.panel button[aria-pressed=true]{background:#eef0f5;color:#0d0e12}
+.panel label{display:inline-flex;align-items:center;gap:5px;margin-right:8px}
+input[type=color]{width:34px;height:26px;border:0;padding:0;background:none;cursor:pointer}
+.paleta{width:44px;height:22px;padding:0!important}
+#zona{view-transition-name:zona;margin:0 auto;height:max(440px,calc(100vh - 215px));border-radius:16px;overflow:hidden}
+#zona.post{height:675px;width:min(100%,540px)}
+#zona.historia{height:720px;width:min(100%,405px)}
+#zona.celular{height:720px;width:min(100%,390px)}
+#scroll{height:100%;overflow:auto;scrollbar-width:thin}
+::view-transition-image-pair(zona){overflow:hidden;border-radius:16px}
+</style>
+</head>
+<body>
+<div class="panel" id="estilos"><b>Estilo</b></div>
+<div class="panel" id="trans"><b>Transición</b></div>
+<div class="panel" id="colores"><b>Colores</b>
+  <label><input type="color" data-c="fondo">Fondo</label><label><input type="color" data-c="texto">Texto</label>
+  <label><input type="color" data-c="acento">Principal</label><label><input type="color" data-c="acento2">Secundario</label>
+  <span id="paletas"></span><button id="original">Originales</button><label><input type="checkbox" id="todos">Usar en todos los estilos</label>
+</div>
+<div class="panel" id="formatos"><b>Formato</b></div>
+<div id="zona"><div id="scroll"></div></div>
+<script src="prisma-efectos.js"></script>
+<script src="prisma-3d.js"></script>
+<script>
+// [nombre, clase, etiqueta, título, texto, botón, 3 tarjetas, canvas]
+const E=[
+ ['Cuarzo','cuarzo','Piedra natural · colección','Cada veta es única','Vetas que se mueven despacio y brillan donde pasas el cursor. Baja para recorrer la piedra.','Ver colección',['Cuarzo dorado','Amatista','Mármol vivo'],'veta'],
+ ['3D cristal','3d','Experiencia 3D','Entra en el cristal','Mueve el cursor para girar el racimo y baja para acercarte.','Explorar',['Gira','Acércate','Ilumina'],'cristal'],
+ ['Futurista','futurista','sistema en línea','El futuro ya cargó','Interfaz de mando con radar, escáner y cortes en diagonal.','Iniciar',['Módulo 01','Módulo 02','Módulo 03']],
+ ['Minimalista','minimal','Estudio creativo','Menos ruido','Una idea, mucho aire y un solo punto de color.','Conocer más',['Idea','Forma','Entrega']],
+ ['Vidrio','vidrio','Magic Glass','Luz detrás','Capas de vidrio sobre auras de color.','Probar ahora',['Claridad','Profundidad','Suavidad']],
+ ['Editorial','editorial','Edición 01','Menos, más grande','La letra es la imagen.','Leer',['Portada','Entrevista','Archivo']],
+ ['Bento','bento','Todo de un vistazo','Ordenado en bloques','Cada caja cuenta una sola cosa.','Ver más',['Primero','Segundo','Tercero']],
+ ['Neo-brutalismo','brutal','Sin rodeos','Sin filtro','Bordes gruesos, sombra dura y color plano.','¡La quiero!',['Fuerte','Claro','Directo']],
+ ['Hecho a mano','mano','Taller','hecho con cariño','Papel, cinta, grano y letra manuscrita.','pide el tuyo',['elige','envolvemos','recibes']],
+ ['Minimal cálido','calido','Bienestar','Calma','Tonos tierra y formas redondas.','Agendar',['Pausa','Cuidado','Hogar']],
+ ['Lujo nocturno','noir','Solo con invitación','Noche dorada','Negro, oro y un brillo que recorre el título.','Reservar',['Salón','Mesa','Brindis']]
+];
+const T=[['Fundido','fundido'],['Deslizar','deslizar'],['Círculo desde el clic','circulo'],['Barrido diagonal','barrido'],['Persianas','persianas'],['Vidrio empañado','vidrio'],['Zoom','zoom'],['Giro 3D','giro'],['Elemento que viaja','elemento'],['Cortina de marca','cortina']];
+const PALETAS=[['#141118','#f8f3ea','#d9b565','#8b6cf0'],['#06140f','#eafff4','#3ddc97','#0e7c66'],['#1a0b14','#fff0f6','#ff6fae','#8e2c48'],['#04060d','#e6f6ff','#00e5ff','#ff2bd6'],['#f7f4ee','#171513','#c0562f','#2f6f8f']];
+const CLAVES=['fondo','texto','acento','acento2'], VARS=['--px-bg','--px-ink','--px-accent','--px-accent2'];
+const $=id=>document.getElementById(id), scroll=$('scroll'), propios={};
+let comun=null, e=0, fx, gl3d, px;
+
+// contenido de ejemplo por estilo: marca, [título, texto] x3, frase de cierre
+const C={
+ cuarzo:['VETA',[['Cuarzo dorado','Vetas cálidas sobre fondo oscuro, para cocinas e islas.'],['Amatista','Tonos violeta con brillo suave, para detalles.'],['Mármol vivo','Trazos claros y amplios, para pisos y muros.']],'La piedra que nadie más tendrá'],
+ '3d':['PRISMA 3D',[['Gira','El racimo sigue tu cursor.'],['Acércate','Al bajar, la cámara entra en escena.'],['Ilumina','La luz cambia según dónde apuntes.']],'Profundidad que responde'],
+ futurista:['NEXO//01',[['Sensores','Lectura en tiempo real (ejemplo).'],['Núcleo','Procesos en paralelo (ejemplo).'],['Enlace','Conexión estable (ejemplo).']],'Conexión establecida'],
+ minimal:['estudio m.',[['Escuchar','Primero entendemos qué necesitas.'],['Quitar','Dejamos solo lo que suma.'],['Entregar','Un resultado limpio y claro.']],'Lo simple permanece'],
+ vidrio:['glass',[['Claridad','El contenido se lee sobre cualquier fondo.'],['Profundidad','Capas que separan lo importante.'],['Suavidad','Movimientos lentos y bordes redondos.']],'Ligero a la vista'],
+ editorial:['LA EDICIÓN',[['Portada','La historia que abre el número.'],['Entrevista','Una conversación sin prisa.'],['Archivo','Lo que vale la pena releer.']],'Fin de la primera página'],
+ bento:['bloques',[['Catálogo','Tus productos, ordenados.'],['Pedidos','El estado de cada uno a la vista.'],['Contacto','Un toque para escribir.']],'Todo encaja'],
+ brutal:['¡RUIDO!',[['Elige','Sin vueltas ni letra chica.'],['Pide','Un botón grande y listo.'],['Disfruta','Así de directo.']],'¿Qué esperas?'],
+ mano:['el tallercito',[['elige','Escoge el detalle que más te guste.'],['envolvemos','Papel, cinta y una nota escrita.'],['recibes','Listo para sorprender.']],'hecho uno por uno'],
+ calido:['casa calma',[['Pausa','Un momento solo para ti.'],['Cuidado','Atención sin apuros.'],['Hogar','Objetos que acompañan.']],'Respira, ya estás aquí'],
+ noir:['AURUM',[['Salón','Luces bajas y mesas redondas.'],['Mesa','Reserva para tu grupo.'],['Brindis','A medianoche, todos de pie.']],'Te esperamos esta noche']
+};
+const i3='<i></i><i></i><i></i>';
+const ARTE={vidrio:'<i></i><b>Capa 01 · brillo</b><b>Capa 02 · desenfoque</b>',minimal:'<i></i><b></b><em></em>',
+ editorial:'<b>01</b><ol><li>Portada<span>04</span></li><li>Entrevista<span>12</span></li><li>Archivo<span>28</span></li></ol>',
+ bento:'<div>Aa</div><div>★</div><div>↗</div><div>Nuevo</div><div>+</div>',brutal:'<i></i><b>¡NUEVO!</b>',mano:'<b>para ti</b><b>con amor</b>',
+ calido:'<em></em>'+i3,noir:i3+'<b>XII</b>'};
+function vista(i){
+  const [,clase,kicker,titulo,texto,boton,,canvas]=E[i], [marca,cards,cierre]=C[clase];
+  const lienzo='<canvas class="px-canvas" aria-hidden="true"></canvas>';
+  const deco=clase==='futurista'?'<div class="px-orbita px-deco"><b>98%<small>ENERGÍA</small></b></div><div class="px-barrido-luz px-deco"></div>'
+    :ARTE[clase]?`<div class="px-arte px-deco a-${clase}" aria-hidden="true">${ARTE[clase]}</div>`:'';
+  const extra=n=>clase==='cuarzo'?`<span class="px-piedra" style="--m:${['var(--px-accent)','var(--px-accent2)','var(--px-ink)'][n]}"></span>`:'';
+  const barra=n=>clase==='futurista'?`<span class="px-barra"><i style="--v:${[82,64,93][n]}%"></i></span>`:'';
+  const cinta=clase==='brutal'?`<div class="px-cinta" aria-hidden="true"><span>${'Sin filtro ✦ directo ✦ '.repeat(12)}</span></div>`:'';
+  return `<div class="px px-${clase}"><div class="px-progreso"></div>${canvas==='veta'?lienzo:''}
+  <nav class="px-nav"><span>${marca}</span><span>Inicio · Colección · Contacto</span></nav>
+  <header class="px-hero">${canvas==='cristal'?lienzo:''}
+    <span class="px-kicker">${kicker}</span><h1 class="px-title px-viaja">${titulo}</h1><p class="px-text">${texto}</p><a class="px-btn" href="#mas">${boton}</a>${deco}</header>
+  ${cinta}<section class="px-seccion" id="mas"><div class="px-grid">${cards.map((c,n)=>`<article class="px-card px-aparece">${extra(n)}<span class="px-cifra">0${n+1}</span><h3>${c[0]}</h3><p>${c[1]}</p>${barra(n)}</article>`).join('')}</div></section>
+  <section class="px-seccion"><h2 class="px-title px-aparece" style="font-size:clamp(1.8rem,6cqi,3.6rem)">${cierre}</h2><p class="px-aparece"><a class="px-btn" href="#mas">${boton}</a></p></section></div>`;
+}
+function colorear(){
+  const c=comun||propios[e];
+  VARS.concat('--px-accent-ink').forEach(v=>px.style.removeProperty(v));
+  if(c)Prisma.color(px,c);
+  const css=getComputedStyle(px);
+  document.querySelectorAll('[data-c]').forEach((inp,n)=>inp.value=css.getPropertyValue(VARS[n]).trim());
+  document.documentElement.style.setProperty('--px-cortina',css.getPropertyValue('--px-accent').trim());
+}
+function pinta(){
+  fx?.destruir(); gl3d?.destruir();
+  scroll.innerHTML=vista(e); scroll.scrollTop=0; px=scroll.firstElementChild;
+  px.style.setProperty('--px-alto',$('zona').clientHeight+'px');
+  colorear();
+  fx=Prisma.efectos(px,scroll);
+  const canvas=px.querySelector('canvas');
+  gl3d=canvas?Prisma3D(canvas,E[e][7],scroll):null;
+  px.querySelectorAll('.px-btn').forEach(b=>b.onclick=ev=>{ev.preventDefault();scroll.scrollTo({top:px.querySelector('#mas').offsetTop,behavior:'smooth'});});
+  marcar('estilos',e);
+}
+const marcar=(id,i)=>$(id)?.querySelectorAll('button').forEach((b,n)=>b.setAttribute('aria-pressed',n===i));
+const ir=(n,ev)=>{n=(n+E.length)%E.length;Prisma.cambiar(()=>{e=n;pinta();},ev);};
+const botones=(id,lista,fn)=>lista.forEach((x,i)=>{const b=document.createElement('button');b.textContent=x[0];b.onclick=ev=>fn(i,ev);$(id).append(b);});
+botones('estilos',E,(i,ev)=>{if(i!==e)ir(i,ev);});
+botones('trans',T,(i,ev)=>{document.documentElement.dataset.pxTr=T[i][1];marcar('trans',i);ir(e+1,ev);});
+const F=[['Computadora',''],['Celular','celular'],['Post 4:5','post'],['Historia 9:16','historia']];
+botones('formatos',F,i=>{$('zona').className=F[i][1];marcar('formatos',i);pinta();});
+document.querySelectorAll('[data-c]').forEach(inp=>inp.oninput=()=>{
+  const c=Object.fromEntries([...document.querySelectorAll('[data-c]')].map(x=>[x.dataset.c,x.value]));
+  if($('todos').checked)comun=c;else propios[e]=c;
+  colorear();
+});
+PALETAS.forEach((p,i)=>{const b=document.createElement('button');b.className='paleta';b.title='Paleta '+(i+1);b.setAttribute('aria-label','Paleta '+(i+1));
+  b.style.background=`linear-gradient(90deg,${p[0]} 34%,${p[2]} 34% 67%,${p[3]} 67%)`;
+  b.onclick=()=>{const c=Object.fromEntries(CLAVES.map((k,n)=>[k,p[n]]));if($('todos').checked)comun=c;else propios[e]=c;colorear();};
+  $('paletas').append(b);});
+$('original').onclick=()=>{comun=null;for(const k in propios)delete propios[k];colorear();};
+$('todos').onchange=()=>{comun=$('todos').checked?(propios[e]||null):null;colorear();};
+addEventListener('keydown',ev=>{if(ev.target.matches('input'))return;if(ev.key==='ArrowRight')ir(e+1);if(ev.key==='ArrowLeft')ir(e-1);});
+marcar('trans',5);marcar('formatos',0);
+const q=new URLSearchParams(location.search);
+if(q.has('foto')){document.querySelectorAll('.panel').forEach(x=>x.remove());document.body.style.padding=0;$('zona').style.cssText='height:auto;border-radius:0';$('scroll').style.cssText='height:auto;overflow:visible';e=+q.get('foto');}
+pinta();
+if(q.has('foto')){px.style.setProperty('--px-alto',(q.get('alto')||680)+'px');px.classList.add('px-quieto');px.querySelectorAll('[data-cuenta]').forEach(n=>n.textContent=n.dataset.cuenta);}
+</script>
+</body>
+</html>
